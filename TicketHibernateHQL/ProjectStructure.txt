@@ -1,0 +1,307 @@
+# ProjectStructure.txt - Ticket Hibernate HQL Project
+
+COMPLETE PROJECT STRUCTURE
+==========================
+
+TicketHibernateHQL/
+│
+├── pom.xml                              # Maven Project Object Model - Dependencies & Build Configuration
+│
+├── .gitignore                           # Git ignore file - Excludes build artifacts, IDE files, etc.
+│
+├── README.md                            # Comprehensive project documentation
+│
+├── QUICKSTART.md                        # Quick setup and start guide
+│
+├── DATABASE_SETUP.md                    # Database creation and management scripts
+│
+├── ProjectStructure.txt                 # This file - Directory structure documentation
+│
+└── src/
+    └── main/
+        ├── java/
+        │   └── com/
+        │       └── klef/
+        │           └── fsad/
+        │               └── exam/
+        │                   ├── Ticket.java              # Entity class
+        │                   │   ├── @Entity annotation
+        │                   │   ├── @Table annotation
+        │                   │   ├── Properties: ticketId, name, description, date, updatedDate, 
+        │                   │   │              status, priority, category, assignedTo
+        │                   │   ├── Constructors
+        │                   │   ├── Getters & Setters
+        │                   │   └── toString() method
+        │                   │
+        │                   └── ClientDemo.java          # Demo Application Main Class
+        │                       ├── Static SessionFactory initialization
+        │                       ├── Main menu system
+        │                       ├── insertTickets() - Persistent object insertion
+        │                       ├── insertTicketUserInput() - User input insertion
+        │                       ├── updateTicketName() - HQL UPDATE with positional params
+        │                       ├── updateTicketStatus() - HQL UPDATE with positional params
+        │                       ├── displayAllTickets() - HQL SELECT query
+        │                       ├── deleteTicket() - HQL DELETE query
+        │                       ├── searchTicketByStatus() - HQL SELECT with parameters
+        │                       └── closeSessionFactory() - Resource cleanup
+        │
+        └── resources/
+            └── hibernate.cfg.xml        # Hibernate Configuration File
+                ├── Database connection properties (MySQL)
+                ├── Connection pool settings
+                ├── Dialect configuration (MySQL8Dialect)
+                ├── SQL logging settings
+                ├── DDL auto strategy (update)
+                └── Entity class mappings
+
+
+PACKAGE HIERARCHY
+=================
+
+com.klef.fsad.exam
+├── Ticket.java (Entity class)
+└── ClientDemo.java (Main application)
+
+
+KEY FILES DESCRIPTION
+=====================
+
+1. pom.xml
+   - Version: 1.0-SNAPSHOT
+   - Java Compiler: 11
+   - Dependencies:
+     * hibernate-core: 5.6.14.Final
+     * mysql-connector-java: 8.0.33
+     * slf4j-api: 1.7.36
+     * slf4j-simple: 1.7.36
+     * junit: 4.13.2
+
+2. Ticket.java (Entity Class)
+   - Location: src/main/java/com/klef/fsad/exam/Ticket.java
+   - Purpose: JPA Entity representing a Ticket
+   - Database Table: tickets
+   - Properties (9 total):
+     * ticketId (int) - Primary Key, Auto-increment
+     * name (String) - Ticket title
+     * description (String) - Ticket details
+     * date (Date) - Creation timestamp
+     * updatedDate (Date) - Last update timestamp
+     * status (String) - OPEN, IN_PROGRESS, CLOSED
+     * priority (String) - LOW, MEDIUM, HIGH, CRITICAL
+     * category (String) - BUG, FEATURE, ENHANCEMENT, OTHER
+     * assignedTo (String) - Person responsible
+
+3. ClientDemo.java (Application Main Class)
+   - Location: src/main/java/com/klef/fsad/exam/ClientDemo.java
+   - Purpose: Interactive demo application with HQL operations
+   - Features:
+     * Menu-driven interface
+     * Session management
+     * Transaction handling
+     * Error handling
+   - Methods:
+     * main() - Entry point
+     * displayMenu() - Show options
+     * insertTickets() - Add sample data
+     * insertTicketUserInput() - Add custom data
+     * updateTicketName(Scanner) - HQL UPDATE name
+     * updateTicketStatus(Scanner) - HQL UPDATE status
+     * displayAllTickets() - HQL SELECT all
+     * deleteTicket(Scanner) - HQL DELETE
+     * searchTicketByStatus(Scanner) - HQL SELECT with filter
+     * closeSessionFactory() - Cleanup
+
+4. hibernate.cfg.xml (Configuration)
+   - Location: src/main/resources/hibernate.cfg.xml
+   - Purpose: Hibernate configuration
+   - Settings:
+     * Driver: com.mysql.cj.jdbc.Driver
+     * URL: jdbc:mysql://localhost:3306/fsadexam
+     * Username: root
+     * Password: root
+     * Dialect: MySQL8Dialect
+     * Connection pool: 20
+     * Auto DDL: update
+     * Show SQL: true
+
+
+HQL OPERATIONS IMPLEMENTED
+==========================
+
+1. INSERT (Persistent Object)
+   HQL Method: session.save(object)
+   Usage: Adding new ticket records
+   Code:
+   ```
+   Ticket ticket = new Ticket(...);
+   session.save(ticket);
+   ```
+
+2. UPDATE with Positional Parameters
+   HQL Query 1 - Update Name:
+   ```
+   UPDATE Ticket SET name = ?1 WHERE ticketId = ?2
+   ```
+   
+   HQL Query 2 - Update Status:
+   ```
+   UPDATE Ticket SET status = ?1, updatedDate = ?2 WHERE ticketId = ?3
+   ```
+
+3. SELECT
+   HQL Query - Get All:
+   ```
+   FROM Ticket ORDER BY ticketId DESC
+   ```
+   
+   HQL Query - Search by Status:
+   ```
+   FROM Ticket WHERE status = ?1 ORDER BY ticketId
+   ```
+
+4. DELETE
+   HQL Query:
+   ```
+   DELETE FROM Ticket WHERE ticketId = ?1
+   ```
+
+
+DATABASE SCHEMA
+===============
+
+Table Name: tickets
+Engine: InnoDB
+Charset: utf8mb4
+
+Columns:
+┌─────────────────┬─────────────┬──────────┬───────────────┐
+│ Column Name     │ Data Type   │ Nullable │ Key/Special   │
+├─────────────────┼─────────────┼──────────┼───────────────┤
+│ ticket_id       │ INT         │ NO       │ PRIMARY, AUTO │
+│ ticket_name     │ VARCHAR(100)│ NO       │               │
+│ description     │ VARCHAR(500)│ YES      │               │
+│ created_date    │ TIMESTAMP   │ NO       │               │
+│ updated_date    │ TIMESTAMP   │ YES      │               │
+│ status          │ VARCHAR(50) │ YES      │               │
+│ priority        │ VARCHAR(20) │ YES      │               │
+│ category        │ VARCHAR(50) │ YES      │               │
+│ assigned_to     │ VARCHAR(100)│ YES      │               │
+└─────────────────┴─────────────┴──────────┴───────────────┘
+
+
+SETUP & EXECUTION COMMANDS
+==========================
+
+1. Build Project:
+   mvn clean install
+
+2. Run Application:
+   mvn exec:java -Dexec.mainClass="com.klef.fsad.exam.ClientDemo"
+
+3. Run in VS Code:
+   - Install "Extension Pack for Java"
+   - Open ClientDemo.java
+   - Click "Run" button above main()
+
+4. Git Setup:
+   git init
+   git add .
+   git commit -m "Initial commit"
+   git remote add origin <url>
+   git push -u origin main
+
+
+TECHNOLOGY STACK
+================
+
+- Language: Java 11
+- Framework: Hibernate ORM 5.6.14
+- Database: MySQL 8.0
+- Build Tool: Maven 3.6+
+- Logging: SLF4J
+- IDE: VS Code / IntelliJ / Eclipse
+
+
+FILE SIZES (Approximate)
+========================
+
+pom.xml                 ~3 KB
+README.md              ~15 KB
+QUICKSTART.md          ~10 KB
+DATABASE_SETUP.md      ~8 KB
+Ticket.java            ~5 KB
+ClientDemo.java        ~20 KB
+hibernate.cfg.xml      ~2 KB
+.gitignore             ~3 KB
+
+
+TOTAL PROJECT SIZE
+==================
+
+Source Code:           ~10-15 MB (with Maven dependencies)
+After mvn clean:       ~50 KB (source only)
+After mvn build:       ~50-100 MB (includes dependencies)
+
+
+DEPENDENCIES BREAKDOWN
+======================
+
+1. Hibernate Core (5.6.14)
+   - ORM framework
+   - Query language support
+   - Transaction management
+
+2. MySQL Connector (8.0.33)
+   - JDBC driver
+   - Database connectivity
+
+3. SLF4J (1.7.36)
+   - Logging facade
+   - Logging implementation
+
+4. JUnit (4.13.2)
+   - Testing framework
+
+
+NEXT STEPS AFTER SETUP
+======================
+
+1. Clone/Download project
+2. Update MySQL credentials in hibernate.cfg.xml
+3. Ensure MySQL database 'fsadexam' exists
+4. Run: mvn clean install
+5. Run: mvn exec:java -Dexec.mainClass="com.klef.fsad.exam.ClientDemo"
+6. Test all menu options
+7. Review HQL implementations
+8. Initialize git repository
+9. Push to GitHub
+
+
+TROUBLESHOOTING CHECKLIST
+=========================
+
+☐ Java 11 installed
+☐ Maven 3.6+ installed
+☐ MySQL 8.0+ running
+☐ Database 'fsadexam' created
+☐ MySQL credentials correct in hibernate.cfg.xml
+☐ Maven dependencies downloaded (mvn clean install)
+☐ No compilation errors
+☐ Application starts correctly
+☐ Can insert sample data
+☐ Can view all tickets
+
+
+LEARNING OUTCOMES
+=================
+
+✓ Maven project setup and configuration
+✓ Hibernate ORM framework usage
+✓ JPA entity mapping with annotations
+✓ HQL query language implementation
+✓ CRUD operations (Create, Read, Update, Delete)
+✓ Transaction management
+✓ Exception handling
+✓ Database connection pooling
+✓ Logging configuration
+✓ Git repository management
